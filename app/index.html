@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Переводчик описаний гостиниц</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 860px; margin: 7vh auto; padding: 0 20px; color: #202124; }
+    h1 { margin-bottom: 8px; }
+    p { color: #5f6368; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 180px; padding: 12px; font: inherit; border: 1px solid #bbb; border-radius: 8px; }
+    button { margin-top: 12px; padding: 10px 18px; border: 0; border-radius: 8px; background: #2457c5; color: white; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #result { margin-top: 24px; padding: 16px; border-radius: 8px; background: #f3f5f8; white-space: pre-wrap; min-height: 48px; }
+    #status { min-height: 24px; }
+  </style>
+</head>
+<body>
+  <h1>Перевод описаний гостиниц</h1>
+  <p>Введите описание на английском языке, чтобы получить перевод на русский.</p>
+  <form id="form">
+    <textarea id="source" maxlength="4000" required placeholder="The hotel offers free Wi-Fi and a 24-hour front desk..."></textarea>
+    <button id="submit" type="submit">Перевести</button>
+  </form>
+  <p id="status" role="status"></p>
+  <section>
+    <h2>Русский перевод</h2>
+    <div id="result">Здесь появится перевод.</div>
+  </section>
+  <script>
+    const form = document.getElementById("form");
+    const source = document.getElementById("source");
+    const submit = document.getElementById("submit");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!source.value.trim()) return;
+
+      submit.disabled = true;
+      status.textContent = "Выполняется перевод…";
+      result.textContent = "";
+
+      try {
+        const response = await fetch("/translate", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({text: source.value})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Ошибка перевода");
+        result.textContent = data.translation;
+        status.textContent = "Готово";
+      } catch (error) {
+        status.textContent = error.message || "Не удалось связаться с сервером.";
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
