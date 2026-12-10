@@ -1,0 +1,13 @@
+# PyTorch: при необходимости установите сборку под вашу ОС/GPU с pytorch.org.
+torch>=2.4,<3
+transformers>=4.57,<5
+datasets>=3,<5
+accelerate>=1,<2
+sentencepiece>=0.2,<1
+sacrebleu>=2.4,<3
+pandas>=2.2,<4
+numpy>=1.26,<3
+scikit-learn>=1.5,<2
+matplotlib>=3.8,<4
+mlflow>=2.18,<4
+jupyterlab>=4.2,<5
