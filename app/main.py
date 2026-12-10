@@ -52,7 +52,7 @@ def translate(request: TranslationRequest):
             output_ids = model.generate(
                 **inputs,
                 num_beams=4,
-                max_new_tokens=192,
+                max_new_tokens=160,
             )
         translated_text = tokenizer.decode(output_ids[0], skip_special_tokens=True)
     except RuntimeError as error:
