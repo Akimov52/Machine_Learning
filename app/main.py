@@ -8,7 +8,8 @@ from pydantic import BaseModel, Field
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
 BASE_MODEL = "Helsinki-NLP/opus-mt-en-ru"
-MODEL_PATH = Path(os.getenv("MODEL_PATH", "/models/final"))
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "final"
+MODEL_PATH = Path(os.getenv("MODEL_PATH", str(DEFAULT_MODEL_PATH)))
 MODEL_SOURCE = str(MODEL_PATH) if (MODEL_PATH / "config.json").is_file() else BASE_MODEL
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
