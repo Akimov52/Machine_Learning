@@ -8,53 +8,49 @@
 
 ## Структура
 
-- `hotel_translation.ipynb` — основной эксперимент: подготовка данных, разбиение 80/10/10, базовая оценка, fine-tuning, BLEU/chrF, MLflow и сохранение модели.
+- `hotel_translation.ipynb` — основной эксперимент: подготовка данных, разбиение 80/10/10, базовая оценка, fine-tuning, BLEU/chrF и MLflow.
 - `data.txt` — исходные пары предложений, разделённые табуляцией.
-- `app/` — простое веб-приложение для перевода текста.
+- `app/` — веб-приложение для перевода текста.
 - `Dockerfile` — сборка контейнера приложения.
 - `requirements.txt` — зависимости ноутбука и обучения.
 
-## Запуск эксперимента
+## Запуск в Google Colab
 
-Нужен Python 3.10–3.12. Для дообучения рекомендуется GPU; на CPU обучение может быть очень медленным. В Google Colab выберите среду выполнения с GPU и откройте ноутбук из репозитория.
+1. Откройте [Google Colab](https://colab.research.google.com/).
+2. Откройте вкладку GitHub и укажите репозиторий `Akimov52/Machine_Learning`.
+3. Выберите ветку `feature/hotel-translation` и ноутбук `hotel_translation.ipynb`.
+4. В меню «Среда выполнения» выберите GPU.
+5. Запускайте ячейки сверху вниз.
 
-### Windows PowerShell
+В первой установочной ячейке при необходимости выполните:
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python -m jupyterlab hotel_translation.ipynb
+```python
+%pip install -q -r requirements.txt
 ```
 
-### Linux / macOS
+Ноутбук автоматически подключит Google Drive и сохранит в `MyDrive/hotel_translation/`:
+- `checkpoints/` — промежуточные чекпоинты обучения;
+- `models/final/` — итоговую модель и токенизатор;
+- `outputs/` — историю обучения, примеры переводов и сводку эксперимента;
+- `mlflow.db` — базу экспериментов MLflow.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python -m jupyterlab hotel_translation.ipynb
-```
+Благодаря этому модель и результаты не пропадут при завершении временной сессии Colab. Веса модели и другие сгенерированные артефакты не хранятся в Git: они остаются в Google Drive. Для локального запуска ноутбука без Colab результаты сохраняются в `artifacts/`.
 
-Запускайте ячейки сверху вниз из корня репозитория. При первом запуске Transformers загрузит исходную модель с Hugging Face. Ноутбук читает пары из `data.txt`, удаляет повторяющиеся исходные предложения, делит данные на обучающую, валидационную и тестовую части, а затем сравнивает исходную и дообученную модели по BLEU и chrF.
-
-По умолчанию для генеративной оценки берётся до 512 примеров из тестовой части, чтобы не делать полный прогон слишком долгим. Число можно изменить в начале ноутбука через `EVAL_SAMPLES`. При нехватке GPU-памяти уменьшите batch size в настройках обучения до 2 или 1.
+По умолчанию для быстрой генеративной оценки берётся до 512 примеров из тестовой части. Число можно изменить через `EVAL_SAMPLES`. При нехватке GPU-памяти уменьшите batch size в настройках обучения до 2 или 1.
 
 ## MLflow
 
-После выполнения ноутбука в корне появится база `mlflow.db`. Чтобы открыть результаты:
+Ноутбук хранит базу MLflow в папке постоянных артефактов. В Colab путь к ней выводится в ячейках ноутбука. Для локального запуска из корня репозитория:
 
 ```bash
-mlflow ui --backend-store-uri sqlite:///mlflow.db
+mlflow ui --backend-store-uri sqlite:///artifacts/mlflow.db
 ```
 
 Откройте http://127.0.0.1:5000 и выберите эксперимент `hotel-translation`.
 
 ## Веб-приложение
 
-После обучения ноутбук сохранит модель и токенизатор в `models/final/`. Приложение использует эту папку, если она доступна; без неё оно загружает исходную модель с Hugging Face.
+Приложение ищет дообученную модель в `artifacts/models/final/` при локальном запуске. Путь можно переопределить переменной окружения `MODEL_PATH`. Если модель не найдена, загружается исходная модель с Hugging Face.
 
 ### Локальный запуск
 
@@ -76,10 +72,10 @@ docker build -t hotel-translation .
 Запустите приложение с подключённой дообученной моделью:
 
 ```bash
-docker run --rm -p 8000:8000 --mount type=bind,source="${PWD}/models/final",target=/models/final,readonly hotel-translation
+docker run --rm -p 8000:8000 --mount type=bind,source="${PWD}/artifacts/models/final",target=/models/final,readonly hotel-translation
 ```
 
-Откройте http://127.0.0.1:8000. Если папка `models/final/` ещё не создана запуском ноутбука, контейнер использует базовую модель.
+Откройте http://127.0.0.1:8000. Если папка с дообученной моделью не подключена, контейнер использует базовую модель.
 
 ## Метрики
 
