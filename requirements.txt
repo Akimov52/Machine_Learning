@@ -1,5 +1,4 @@
 # Recommended Python: 3.12
-torch>=2.4,<3
 transformers>=4.57,<5
 datasets>=3,<5
 accelerate>=1,<2
