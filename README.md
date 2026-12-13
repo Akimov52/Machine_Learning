@@ -58,6 +58,18 @@ py -3.12 -m venv .venv
 python -m pip install --upgrade pip
 ```
 
+## 4. Установка PyTorch с CUDA
+
+Для Windows и NVIDIA GPU установите CUDA-сборку PyTorch отдельно из официального индекса PyTorch:
+
+```powershell
+python -m pip install torch --index-url https://download.pytorch.org/whl/cu132
+```
+
+В этой команде `cu132` означает сборку PyTorch с CUDA 13.2. Не устанавливайте CPU-сборку PyTorch из обычного PyPI. Если вы хотите работать только на CPU, используйте команду с индексом `https://download.pytorch.org/whl/cpu`.
+
+Для CUDA 13.x нужен достаточно новый драйвер NVIDIA (для CUDA 13.2 — ветка драйверов 580 или новее). Проверьте драйвер командой `nvidia-smi`. Установка CUDA Toolkit сама по себе не устанавливает актуальный драйвер видеокарты.
+
 Если PowerShell запрещает запуск скрипта активации, разрешите его только для текущего окна терминала:
 
 ```powershell
@@ -71,7 +83,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 python -m pip install -r requirements.txt
 ```
 
-Если на компьютере есть NVIDIA GPU, установите совместимую CUDA-сборку PyTorch по инструкции на официальной странице https://pytorch.org/get-started/locally/ (выберите Windows, Pip, Python и подходящий Compute Platform). Команду установки PyTorch выполните в активном виртуальном окружении; затем повторно выполните установку `requirements.txt`.
+Файл `requirements.txt` намеренно не устанавливает PyTorch: его нужно установить отдельной командой выше, чтобы pip не заменил CUDA-сборку CPU-сборкой.
 
 Проверьте, видит ли PyTorch видеокарту:
 
