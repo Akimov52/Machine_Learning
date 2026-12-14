@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+venv
+__pycache__
+*.py[cod]
+.ipynb_checkpoints
+data.txt
+hotel_translation.ipynb
+outputs
+models
+mlflow.db
+mlruns
